@@ -409,6 +409,14 @@
           <span class="pill pill--ok card__done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="pill__txt">Preenchido</span></span>
         </header>
         <div class="card__body">
+          <div class="field field--valor" id="fld-price" data-opt="price">
+            <label class="lab" for="price">Valor <em>(opcional)</em></label>
+            <div class="control control--prefix">
+              <span class="prefix" aria-hidden="true">R$</span>
+              <input class="input input--mono" type="text" id="price" name="price" inputmode="decimal" maxlength="14" placeholder="2.499,00" spellcheck="false" aria-describedby="priceMsg">
+            </div>
+            <p class="msg" id="priceMsg" role="status"></p>
+          </div>
           <div class="row">
             <div class="field" data-opt="tester">
               <label class="lab" for="tester">Testador</label>

@@ -61,7 +61,7 @@
     bh: '', cycles: '',
     rep_has: 'nao', rep: [], rep_other: '', parts: '',
     works: 'ok', defect: '',
-    tester: '', date: '', obs: '',
+    tester: '', date: '', obs: '', price: '',
   });
 
   /** Um bloco está "preenchido" quando já tem a informação essencial (ou uma resposta válida padrão). */
@@ -311,6 +311,11 @@
       gauge.dataset.tone = bh >= 80 ? 'ok' : bh >= 70 ? 'warn' : 'bad';
       $('i', gauge).style.width = `${bh}%`;
     }
+
+    const preco = lerPreco(s.price);
+    if (preco === null) setFieldState('fld-price', '', '');
+    else if (preco === undefined) setFieldState('fld-price', '', 'Não é número: sai na etiqueta como foi digitado.');
+    else setFieldState('fld-price', 'ok', `Na etiqueta: ${fmtPreco(s.price)}`);
   }
 
   /* ====================================================================== */
@@ -500,7 +505,7 @@
     const o = { ...s };
     const map = { storage: ['storage', 'storage_other'], ram: ['ram', 'ram_other'], color: ['color'], cond: ['cond'], imei: ['imei'],
       serial: ['serial'], anumber: ['anumber'], sysver: ['sysver'], bh: ['bh'], cycles: ['cycles'], cname: ['cname'], cphone: ['cphone'],
-      cos: ['cos'], tester: ['tester'], date: ['date'], obs: ['obs'], defect: ['defect'] };
+      cos: ['cos'], tester: ['tester'], date: ['date'], obs: ['obs'], defect: ['defect'], price: ['price'] };
     for (const k of h) (map[k] || []).forEach((f) => { o[f] = ''; });
     if (h.includes('account')) o.account = 'N/A';
     o.noSim = h.includes('simlock');
@@ -508,6 +513,24 @@
     o.noRep = h.includes('rep');
     o.noLogo = h.includes('logo');
     return o;
+  }
+
+  /**
+   * Valor como a loja escreve: "2499", "2.499", "2.499,90", "2499,9" ou "R$ 2.499,00" viram "R$ 2.499,00".
+   * Texto que não é número (ex.: "consultar") sai como foi digitado. Vazio = sem valor na etiqueta.
+   */
+  function lerPreco(t) {
+    const v = String(t || '').replace(/r\$|\s/gi, '');
+    if (!v) return null;
+    if (!/^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+(,\d{1,2})?$|^\d+\.\d{1,2}$/.test(v)) return undefined;
+    const n = /^\d+\.\d{1,2}$/.test(v) ? Number(v) : Number(v.replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(n) ? n : undefined;
+  }
+  function fmtPreco(t) {
+    const n = lerPreco(t);
+    if (n === null) return '';
+    if (n === undefined) return String(t).trim();
+    return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00a0/g, ' ');
   }
 
   function buildTitle(s0) {
@@ -583,6 +606,9 @@
 
     const kv = (label, value, wide = false) => `<div class="kv${wide ? ' wide' : ''}"><i>${esc(label)}</i><b>${esc(value)}</b></div>`;
     const meta = [];
+    // Valor: linha própria, em cima da data (e do cliente), um pouco maior para ler de longe.
+    const preco = fmtPreco(s.price);
+    if (preco) meta.push(`<div class="kv wide valor"><i>Valor</i><b>${esc(preco)}</b></div>`);
     if (s.owner === 'cliente') {
       const who = [s.cname, s.cphone].filter(Boolean).join(' · ');
       if (who) meta.push(kv('Cliente', who, true));

@@ -754,6 +754,20 @@ input[type='number']::-webkit-outer-spin-button {
 .control--suffix .input {
   padding-right: 40px;
 }
+.prefix {
+  position: absolute;
+  left: 14px;
+  color: var(--muted);
+  font-weight: 600;
+  pointer-events: none;
+}
+.control--prefix .input {
+  padding-left: 44px;
+}
+/* Valor: campo curto (o preço cabe em poucos dígitos). */
+.field--valor {
+  max-width: 220px;
+}
 .control--status .input {
   padding-right: 66px;
 }
@@ -1935,6 +1949,10 @@ dialog.drawer[open]::backdrop {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.lbl .kv.valor b {
+  font-size: 13pt;
+  line-height: 1.1;
+}
 .lbl .obs {
   display: -webkit-box;
   flex: 1 1 100%;
@@ -1981,6 +1999,9 @@ dialog.drawer[open]::backdrop {
 .lbl.t1 .kv b {
   font-size: 8.8pt;
 }
+.lbl.t1 .kv.valor b {
+  font-size: 11.5pt;
+}
 .lbl.t2 {
   gap: 0.7mm;
 }
@@ -2010,6 +2031,9 @@ dialog.drawer[open]::backdrop {
 }
 .lbl.t2 .kv b {
   font-size: 8pt;
+}
+.lbl.t2 .kv.valor b {
+  font-size: 10pt;
 }
 .lbl.t2 .obs {
   font-size: 6.8pt;
